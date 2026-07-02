@@ -1,0 +1,73 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: alphastack_app
+    ports:
+      - "${PORT}:${PORT}"
+    environment:
+      # ── App Configuration ────
+      NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL}
+      NODE_ENV: production
+      PORT: ${PORT}
+
+      # ── AWS S3 ───────────────
+      AWS_ACCESS_KEY: ${AWS_ACCESS_KEY}
+      AWS_SECRET_KEY: ${AWS_SECRET_KEY}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_BUCKET_NAME: ${AWS_BUCKET_NAME}
+
+      # ── JWT ──────────────────
+      JWT_SECRET: ${JWT_SECRET:-your_long_random_jwt_secret_string_min_32_chars}
+
+      # ── Cloudinary ───────────
+      NEXT_PUBLIC_CLOUDINARY_URL: ${NEXT_PUBLIC_CLOUDINARY_URL}
+      NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
+      CLOUDINARY_URL: ${CLOUDINARY_URL}
+
+      # ── WordPress/WooCommerce ─
+      NEXT_PUBLIC_WP_SERVER_URL: ${NEXT_PUBLIC_WP_SERVER_URL}
+      NEXT_PUBLIC_WC_API_URL: ${NEXT_PUBLIC_WC_API_URL}
+      NEXT_PUBLIC_WC_CONSUMER_KEY: ${NEXT_PUBLIC_WC_CONSUMER_KEY}
+      NEXT_PUBLIC_WC_CONSUMER_SECRET: ${NEXT_PUBLIC_WC_CONSUMER_SECRET}
+
+      # ── PostgreSQL ───────────
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_SSL: ${DB_SSL:-false}
+      TABLE_PREFIX: ${TABLE_PREFIX:-alphastack_}
+
+      # ── Paystack ─────────────
+      NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY}
+      NEXT_PUBLIC_PAYSTACK_SECRET_KEY: ${NEXT_PUBLIC_PAYSTACK_SECRET_KEY}
+
+      # ── Encryption ───────────
+      NEXT_PUBLIC_ENCRYPTION_KEY: ${NEXT_PUBLIC_ENCRYPTION_KEY}
+      NEXT_PUBLIC_ENCRYPTION_BASE_URL: ${NEXT_PUBLIC_ENCRYPTION_BASE_URL}
+
+      # ── AlliancePay ──────────
+      NEXT_PUBLIC_CHECKOUT_API: ${NEXT_PUBLIC_CHECKOUT_API}
+      NEXT_PUBLIC_CHECKOUT_PUBLIC_KEY_API: ${NEXT_PUBLIC_CHECKOUT_PUBLIC_KEY_API}
+
+    volumes:
+      - ./public:/app/public
+
+    networks:
+      - alphastack_network
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${PORT:-5083}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  alphastack_network:
+    driver: bridge
